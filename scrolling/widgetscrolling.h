@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-#ifndef CUTEFISH_WIDGETSCROLLING_H
-#define CUTEFISH_WIDGETSCROLLING_H
+#ifndef TITANIUM_WIDGETSCROLLING_H
+#define TITANIUM_WIDGETSCROLLING_H
 
 #include <QHash>
 #include <QObject>
@@ -10,7 +10,7 @@
 class QAbstractScrollArea;
 class QScrollBar;
 
-namespace Cutefish {
+namespace Titanium {
 
 class ScrollAreaScroller;
 
@@ -39,6 +39,6 @@ private:
     QHash<QAbstractScrollArea *, ScrollAreaScroller *> m_scrollers;
 };
 
-} // namespace Cutefish
+} // namespace Titanium
 
-#endif // CUTEFISH_WIDGETSCROLLING_H
+#endif // TITANIUM_WIDGETSCROLLING_H

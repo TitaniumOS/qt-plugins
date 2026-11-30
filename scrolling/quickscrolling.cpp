@@ -11,7 +11,7 @@
 
 #include <utility>
 
-namespace Cutefish {
+namespace Titanium {
 
 class QuickScrollingSingleton
 {
@@ -165,9 +165,9 @@ bool QuickScrolling::scrollAutomatically(QQuickFlickable *flickable, QWheelEvent
     return true;
 }
 
-} // namespace Cutefish
+} // namespace Titanium
 
-void cutefish_scrolling_quick_set_automatic()
+void titanium_scrolling_quick_set_automatic()
 {
-    Cutefish::QuickScrolling::self()->setAutomatic(true);
+    Titanium::QuickScrolling::self()->setAutomatic(true);
 }
