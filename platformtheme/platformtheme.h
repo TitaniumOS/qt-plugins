@@ -1,6 +1,7 @@
 #ifndef PLATFORMTHEME_H
 #define PLATFORMTHEME_H
 
+#include <QPalette>
 #include <QtGlobal>
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
@@ -32,6 +33,11 @@ private:
 
 private:
     HintsSettings *m_hints;
+    // Rebuilt whenever the appearance's palette inputs change, so a live
+    // accent or mode change reaches every Qt application.
+    mutable QPalette m_lightPalette;
+    mutable QPalette m_darkPalette;
+    mutable qint64 m_paletteGeneration = -1;
 };
 
 #endif // PLATFORMTHEME_H

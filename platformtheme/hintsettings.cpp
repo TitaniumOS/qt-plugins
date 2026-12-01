@@ -10,13 +10,46 @@
 #include <QDBusConnection>
 #include <QFontDatabase>
 
+#include <iterator>
 #include <utility>
 
 static const QByteArray s_systemFontName = QByteArrayLiteral("Font");
 static const QByteArray s_systemFixedFontName = QByteArrayLiteral("FixedFont");
 static const QByteArray s_systemPointFontSize = QByteArrayLiteral("FontSize");
 static const QByteArray s_darkModeName = QByteArrayLiteral("DarkMode");
+static const QByteArray s_accentColorName = QByteArrayLiteral("AccentColor");
 static const QString s_defaultIconName = QStringLiteral("Titanium");
+
+// The accents, in the Appearance setting's index order, mirroring the
+// toolkit's ui::accent::entries: the colour in the light and dark
+// appearances and the ink that reads on each. Index 7, Titanium Silver, is
+// the default; Silver lightens in the dark appearance and takes dark ink.
+struct QtAccent
+{
+    QColor light;
+    QColor dark;
+    QColor foregroundLight;
+    QColor foregroundDark;
+};
+
+static const QtAccent s_accents[] = {
+    {QColor(0x33, 0x85, 0xFF), QColor(0x33, 0x85, 0xFF), QColor(0xFF, 0xFF, 0xFF), QColor(0xFF, 0xFF, 0xFF)},
+    {QColor(0xFF, 0x5C, 0x6D), QColor(0xFF, 0x5C, 0x6D), QColor(0xFF, 0xFF, 0xFF), QColor(0xFF, 0xFF, 0xFF)},
+    {QColor(0x35, 0xBF, 0x56), QColor(0x35, 0xBF, 0x56), QColor(0xFF, 0xFF, 0xFF), QColor(0xFF, 0xFF, 0xFF)},
+    {QColor(0x82, 0x66, 0xFF), QColor(0x82, 0x66, 0xFF), QColor(0xFF, 0xFF, 0xFF), QColor(0xFF, 0xFF, 0xFF)},
+    {QColor(0xCA, 0x64, 0xAC), QColor(0xCA, 0x64, 0xAC), QColor(0xFF, 0xFF, 0xFF), QColor(0xFF, 0xFF, 0xFF)},
+    {QColor(0xFE, 0xA0, 0x42), QColor(0xFE, 0xA0, 0x42), QColor(0xFF, 0xFF, 0xFF), QColor(0xFF, 0xFF, 0xFF)},
+    {QColor(0x4F, 0x59, 0x6B), QColor(0x4F, 0x59, 0x6B), QColor(0xFF, 0xFF, 0xFF), QColor(0xFF, 0xFF, 0xFF)},
+    {QColor(0x50, 0x56, 0x5E), QColor(0xB8, 0xBE, 0xC7), QColor(0xFF, 0xFF, 0xFF), QColor(0x20, 0x23, 0x28)},
+};
+static constexpr int s_defaultAccent = 7;
+
+static const QtAccent &accentEntry(int index)
+{
+    if (index < 0 || index >= int(std::size(s_accents)))
+        index = s_defaultAccent;
+    return s_accents[index];
+}
 
 static QString availableFontFamily(const QString &requested, const QString &fallback)
 {
@@ -130,6 +163,20 @@ bool HintsSettings::darkMode()
     return m_settings->value(s_darkModeName, false).toBool();
 }
 
+QColor HintsSettings::accentColor()
+{
+    const int index = m_settings->value(s_accentColorName, s_defaultAccent).toInt();
+    const QtAccent &accent = accentEntry(index);
+    return darkMode() ? accent.dark : accent.light;
+}
+
+QColor HintsSettings::accentInk()
+{
+    const int index = m_settings->value(s_accentColorName, s_defaultAccent).toInt();
+    const QtAccent &accent = accentEntry(index);
+    return darkMode() ? accent.foregroundDark : accent.foregroundLight;
+}
+
 void HintsSettings::onFileChanged(const QString &path)
 {
     Q_UNUSED(path);
@@ -150,9 +197,15 @@ void HintsSettings::onFileChanged(const QString &path)
                 emit systemFixedFontChanged(newValue.toString());
             else if (value == s_systemPointFontSize)
                 emit systemFontPointSizeChanged(newValue.toDouble());
-            else if (value == s_darkModeName)
+            else if (value == s_darkModeName) {
                 emit darkModeChanged(newValue.toBool());
-            else if (value == "IconTheme")
+                // Silver's colour and ink follow the mode.
+                ++m_paletteGeneration;
+                emit accentColorChanged();
+            } else if (value == s_accentColorName) {
+                ++m_paletteGeneration;
+                emit accentColorChanged();
+            } else if (value == "IconTheme")
                 updateIconTheme();
         }
     }

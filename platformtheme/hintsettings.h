@@ -1,6 +1,7 @@
 #ifndef HINTSSETTINGS_H
 #define HINTSSETTINGS_H
 
+#include <QColor>
 #include <QFileSystemWatcher>
 #include <QHash>
 #include <QObject>
@@ -27,6 +28,16 @@ public:
 
     bool darkMode();
 
+    // The appearance's accent for the current mode, and the ink that reads
+    // on it. Titanium Silver lightens in the dark appearance and takes dark
+    // ink on it, so both follow the mode.
+    QColor accentColor();
+    QColor accentInk();
+
+    // Counts the changes that decide the palette (the mode and the accent),
+    // so a palette cache knows when to rebuild.
+    qint64 paletteGeneration() const { return m_paletteGeneration; }
+
 public Q_SLOTS:
     void lazyInit();
     void updateCursorHints();
@@ -39,6 +50,7 @@ Q_SIGNALS:
     void iconThemeChanged();
     void cursorThemeChanged();
     void darkModeChanged(bool darkMode);
+    void accentColorChanged();
 
 private:
     void onFileChanged(const QString &path);
@@ -50,6 +62,7 @@ private:
     QString m_settingsFile;
     QFileSystemWatcher *m_fileWatcher;
     QVariantMap m_values;
+    qint64 m_paletteGeneration = 0;
 
     QString m_iconTheme;
 };
